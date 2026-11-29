@@ -1552,7 +1552,7 @@
         <iframe
           class="tool-iframe"
           title="ROOTS Rechnungen"
-          data-src="https://pgoutzeris-stack.github.io/ROOTS_Rechnungen/?authBroker=v1&v=20261125-77"
+          data-src="https://pgoutzeris-stack.github.io/ROOTS_Rechnungen/?authBroker=v1&v=20261129-78"
           sandbox="allow-scripts allow-forms allow-downloads allow-modals"
           referrerpolicy="no-referrer"
           allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; usb 'none'"></iframe>
@@ -5746,6 +5746,19 @@ async function rootsHandleRechnungenRequest(sb, payload) {
     }
     case 'verify':
       return unwrap(await sb.rpc('rg_verify', { p_invoice: payload.id ? uuid(payload.id) : null }));
+    case 'mail_draft_put': {
+      // Entwurf fuer das Outlook-Add-in (rg_mail_drafts, nur eigene Zeilen per RLS)
+      const fileName = String(payload.file_name || '');
+      if (!/^[^/\\]{1,200}\.pdf$/i.test(fileName)) throw new Error('Dateiname ungueltig');
+      const row = {
+        invoice_id: uuid(payload.invoice_id),
+        to_addr: String(payload.to || '').slice(0, 1000),
+        subject: String(payload.subject || '').slice(0, 500),
+        html: String(payload.html || '').slice(0, 200000),
+        file_name: fileName,
+      };
+      return { draft: unwrap(await sb.from('rg_mail_drafts').insert(row).select('id,created_at').single()) };
+    }
     case 'customers':
       return { customers: unwrap(await sb.from('rg_customers').select('id,name,data').order('name')) || [] };
     case 'customer_save': {

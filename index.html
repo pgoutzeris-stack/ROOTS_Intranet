@@ -1523,7 +1523,16 @@
 
       <section class="app-view" data-view-panel="profil" data-scroll>
         <style>
-          .profile-panel { max-width: 920px; }
+          .profile-panel { max-width: 920px; flex-shrink: 0; }
+          .profile-top #rus-zoom-controls { display: none !important; margin-top: .75rem !important; gap: .4rem !important; }
+          .profile-top #rus-zoom-controls input[type=range] { min-width: 0; }
+          .profile-top.is-editing #rus-zoom-controls { display: flex !important; }
+          .profile-top > div:first-child { display: flex; flex-direction: column; }
+          #rus-zoom-controls { order: 2; }
+          .rus-av-actions { order: 3; display: none; margin-top: .5rem; justify-content: center; gap: .5rem; }
+          .profile-top.is-editing .rus-av-actions { display: flex; }
+          .rus-av-actions button { border: none; background: none; font: inherit; font-size: .75rem; font-weight: 600; color: var(--brand); cursor: pointer; padding: 2px 4px; }
+          .rus-av-actions button:hover { text-decoration: underline; }
           .profile-top { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 1.75rem; align-items: start; }
           .profile-top > div:first-child { margin-bottom: 0 !important; min-width: 0; }
           .profile-top #rus-zoom-controls { max-width: 140px !important; }
@@ -1549,9 +1558,10 @@
     </div>
   </div>
   <input type="file" id="rus-file-input" accept="image/*" hidden />
+  <div class="rus-av-actions"><button type="button" id="rus-av-new">Anderes Foto</button><button type="button" id="rus-av-done">Fertig</button></div>
   <div id="rus-zoom-controls" style="display:flex;align-items:center;gap:.55rem;margin:.85rem auto 0;max-width:260px">
     <i class="fa-solid fa-magnifying-glass-minus" style="color:#94a3b8;font-size:.75rem"></i>
-    <input type="range" id="rus-zoom-slider" min="1" max="4" step="0.01" value="1" disabled style="flex:1;accent-color:#206efb">
+    <input type="range" id="rus-zoom-slider" min="0.5" max="4" step="0.01" value="1" disabled style="flex:1;accent-color:#206efb">
     <i class="fa-solid fa-magnifying-glass-plus" style="color:#94a3b8;font-size:.75rem"></i>
     <button type="button" id="rus-reset-zoom" disabled title="Zurücksetzen" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:2px 4px;display:inline-flex;align-items:center">
       <i class="fa-solid fa-rotate-left" style="font-size:.78rem"></i>
@@ -4066,6 +4076,7 @@ window.RootsUser = {
     const eff=baseScale*scale,dw=img.naturalWidth*eff,dh=img.naturalHeight*eff;
     const dx=(120-dw)/2+x,dy=(120-dh)/2+y;
     cx.save();cx.beginPath();cx.arc(60,60,60,0,Math.PI*2);cx.clip();
+    cx.fillStyle='#eff6ff';cx.fillRect(0,0,120,120);
     cx.drawImage(img,dx,dy,dw,dh);cx.restore();
   },
   _cropLoad(file){
@@ -4130,14 +4141,20 @@ window.RootsUser = {
     let dragged=false;
     wrap.addEventListener('mouseenter',()=>{if(pen)pen.style.opacity='1';});
     wrap.addEventListener('mouseleave',()=>{if(pen)pen.style.opacity='0';});
+    const top=wrap.closest('.profile-top');
+    const setEditing=(on)=>{if(top)top.classList.toggle('is-editing',on);};
+    this._setAvatarEditing=setEditing;
     wrap.addEventListener('click',e=>{
       if(dragged){dragged=false;return;}
       if(rb&&(e.target===rb||rb.contains(e.target)))return;
       if(sl&&e.target===sl)return;
-      fi.click();
+      if(this._cs&&this._cs.img&&top&&!top.classList.contains('is-editing')){setEditing(true);return;}
+      if(!(this._cs&&this._cs.img))fi.click();
     });
+    document.getElementById('rus-av-new')?.addEventListener('click',()=>fi.click());
+    document.getElementById('rus-av-done')?.addEventListener('click',()=>setEditing(false));
     fi.addEventListener('change',()=>{
-      if(fi.files&&fi.files[0])this._cropLoad(fi.files[0]);
+      if(fi.files&&fi.files[0]){this._cropLoad(fi.files[0]);setEditing(true);}
       fi.value='';
     });
     c.addEventListener('mousedown',e=>{
@@ -4202,7 +4219,9 @@ window.RootsUser = {
     const eff=baseScale*scale,f=2;
     const dw=img.naturalWidth*eff*f,dh=img.naturalHeight*eff*f;
     const dx=(240-dw)/2+x*f,dy=(240-dh)/2+y*f;
+    cx.fillStyle='#ffffff';cx.fillRect(0,0,240,240);
     cx.save();cx.beginPath();cx.arc(120,120,120,0,Math.PI*2);cx.clip();
+    cx.fillStyle='#eff6ff';cx.fillRect(0,0,240,240);
     cx.drawImage(img,dx,dy,dw,dh);cx.restore();
     return out.toDataURL('image/jpeg',0.88);
   },
@@ -4228,6 +4247,7 @@ window.RootsUser = {
     if(_sl){_sl.disabled=true;_sl.value='1';}
     if(_rb)_rb.disabled=true;
     this._initCropEditor();
+    this._setAvatarEditing?.(false);
     this._cropDraw();
     const crop = p.app_settings?.avatar_crop;
     const src = p.app_settings?.avatar_source || p.avatar_url;

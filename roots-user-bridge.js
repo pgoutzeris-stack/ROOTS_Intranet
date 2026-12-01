@@ -1,5 +1,5 @@
 (function () {
-  const ORIGIN = 'https://pgoutzeris-stack.github.io';
+  const ORIGIN = location.origin;
   const IN_IFRAME = window.parent !== window;
   const TOKENLESS_EMBED = IN_IFRAME && window.ROOTS_TOKENLESS_EMBED === true;
 

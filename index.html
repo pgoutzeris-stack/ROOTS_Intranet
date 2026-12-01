@@ -259,6 +259,19 @@
       background: var(--brand-light); color: var(--muted);
     }
     .admin-field-hint--notice i { color: var(--brand); }
+    .admin-field { position: relative; }
+    .admin-hint { position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; color: var(--brand); font-size: .78rem; cursor: help; outline: none; z-index: 5; }
+    .admin-hint--inline { position: relative; top: auto; right: auto; vertical-align: -3px; margin-left: .15rem; text-transform: none; letter-spacing: normal; }
+    .admin-hint:focus-visible { box-shadow: var(--shadow-focus); border-radius: 50%; }
+    .admin-hint-tip {
+      position: absolute; top: calc(100% + 6px); right: -6px; width: max-content; max-width: 260px;
+      padding: .5rem .65rem; border-radius: 8px; background: #00163e; color: #fff;
+      font-size: .74rem; font-weight: 500; line-height: 1.4; text-align: left; text-transform: none; letter-spacing: normal;
+      box-shadow: 0 8px 24px rgba(0, 22, 62, .22); opacity: 0; visibility: hidden; transform: translateY(-3px);
+      transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none;
+    }
+    .admin-hint--inline .admin-hint-tip { right: auto; left: -6px; }
+    .admin-hint:hover .admin-hint-tip, .admin-hint:focus .admin-hint-tip { opacity: 1; visibility: visible; transform: none; }
     .admin-readonly {
       background: var(--status-bg) !important; color: var(--muted) !important;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; cursor: default;
@@ -3131,8 +3144,8 @@ window.RootsAdminEmployee = {
     }
   },
 
-  hintHtml(text, notice = false) {
-    return `<p class="admin-field-hint${notice ? ' admin-field-hint--notice' : ''}"><i class="fa-solid fa-circle-info"></i><span>${escapeHtml(text)}</span></p>`;
+  hintHtml(text, notice = false, inline = false) {
+    return `<span class="admin-hint${inline ? ' admin-hint--inline' : ''}" tabindex="0" aria-label="${escapeHtml(text)}"><i class="fa-solid fa-circle-info"></i><span class="admin-hint-tip" role="tooltip">${escapeHtml(text)}</span></span>`;
   },
 
   fmtDateInput(val) {
@@ -3193,7 +3206,7 @@ window.RootsAdminEmployee = {
 
   toolsHeadingHtml(label = 'Freigegebene Tools') {
     window.refreshIntranetToolRegistry?.();
-    return `<div class="admin-tools-head"><span class="admin-tools-label">${escapeHtml(label)}</span><span class="admin-tools-count">${window.INTRANET_TOOLS.length} Tools</span></div>`;
+    return `<div class="admin-tools-head"><span class="admin-tools-label">${escapeHtml(label)} ${this.hintHtml('Die Person sieht nur freigegebene Tools, auch als Admin. Änderungen gelten sofort.', false, true)}</span><span class="admin-tools-count">${window.INTRANET_TOOLS.length} Tools</span></div>`;
   },
 
   renderCreateForm() {
@@ -3241,7 +3254,7 @@ window.RootsAdminEmployee = {
           <div class="admin-field span-2">
             <label for="aec-email">E-Mail (ROOTS)</label>
             <input class="modern-input" id="aec-email" type="email" required pattern=".+@roots-consultants\\.com" placeholder="vorname.nachname${escapeHtml(window.ROOTS_EMPLOYEE_EMAIL_DOMAIN)}">
-            ${this.hintHtml('Pflichtfeld: Nur ' + window.ROOTS_EMPLOYEE_EMAIL_DOMAIN + '. Nach dem Anlegen wird der Einladungslink automatisch versendet.', true)}
+            ${this.hintHtml('Nur ' + window.ROOTS_EMPLOYEE_EMAIL_DOMAIN + '. Die Einladung geht nach dem Anlegen automatisch raus.')}
           </div>
           <div class="admin-field"><label for="aec-phone">Telefon</label><input class="modern-input" id="aec-phone" type="tel"></div>
           <div class="admin-field span-2"><label for="aec-linkedin">LinkedIn</label><input class="modern-input" id="aec-linkedin" type="url" placeholder="https://linkedin.com/in/…"></div>
@@ -3258,7 +3271,6 @@ window.RootsAdminEmployee = {
           <div class="admin-field span-2">
             ${this.toolsHeadingHtml()}
             <div class="admin-tool-groups" id="aec-tools">${this.toolChecksHtml({}, true)}</div>
-            ${this.hintHtml('Nur ausgewählte Tools werden angezeigt - auch bei Admins. Änderungen werden in geöffneten Sitzungen direkt übernommen.')}
           </div>
         </div>
         <div class="admin-detail-actions">
@@ -3284,7 +3296,7 @@ window.RootsAdminEmployee = {
       <form id="roots-admin-employee-form" autocomplete="off">
         <div class="admin-section-title">Personal</div>
         <div class="admin-form-grid">
-          <div class="admin-field span-2"><label for="aec-personal-id">Personal-ID</label><input class="modern-input admin-readonly" id="aec-personal-id" type="text" value="${escapeHtml(u.id)}" readonly tabindex="-1">${this.hintHtml('Einzigartige Supabase-UUID - automatisch in der Datenbank generiert.')}</div>
+          <div class="admin-field span-2"><label for="aec-personal-id">Personal-ID</label><input class="modern-input admin-readonly" id="aec-personal-id" type="text" value="${escapeHtml(u.id)}" readonly tabindex="-1">${this.hintHtml('Wird automatisch vergeben und lässt sich nicht ändern.')}</div>
           <div class="admin-field"><label for="aec-salutation">Ansprache</label>
             <select class="modern-select" id="aec-salutation">
               <option value="" ${!u.salutation ? 'selected' : ''}>-</option>
@@ -3313,7 +3325,7 @@ window.RootsAdminEmployee = {
         </div>
         <div class="admin-section-title">Kontakt</div>
         <div class="admin-form-grid">
-          <div class="admin-field"><label for="aec-email">E-Mail</label><input class="modern-input" id="aec-email" type="email" value="${escapeHtml(u.email || '')}">${this.hintHtml('Profil-E-Mail in der Datenbank (Auth-Login separat).')}</div>
+          <div class="admin-field"><label for="aec-email">E-Mail</label><input class="modern-input" id="aec-email" type="email" value="${escapeHtml(u.email || '')}">${this.hintHtml('Ändert nur die Kontakt-E-Mail im Profil, nicht die Login-E-Mail.')}</div>
           <div class="admin-field"><label for="aec-phone">Telefon</label><input class="modern-input" id="aec-phone" type="tel" value="${escapeHtml(u.phone || '')}"></div>
           <div class="admin-field span-2"><label for="aec-linkedin">LinkedIn</label><input class="modern-input" id="aec-linkedin" type="url" value="${escapeHtml(u.linkedin_url || '')}" placeholder="https://linkedin.com/in/…"></div>
         </div>
@@ -3329,7 +3341,6 @@ window.RootsAdminEmployee = {
           <div class="admin-field span-2">
             ${this.toolsHeadingHtml()}
             <div class="admin-tool-groups" id="aec-tools">${this.toolChecksHtml(u)}</div>
-            ${this.hintHtml('Nur ausgewählte Tools werden angezeigt - auch bei Admins. Änderungen werden in geöffneten Sitzungen direkt übernommen.')}
           </div>
         </div>
         <div class="admin-detail-actions">

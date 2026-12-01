@@ -155,7 +155,7 @@
     .nav-item--admin { display: none !important; }
     .nav-item--admin.is-admin-visible { display: flex !important; }
     .nav-item.nav-item--hidden { display: none !important; }
-    .tool-launch-card.is-hidden { display: none !important; }
+    .tool-launch-card.is-hidden, .app-tile.is-hidden { display: none !important; }
 
     .admin-user-card { padding: 1rem 1.1rem; background: var(--status-bg); border: 1px solid var(--line); border-radius: 12px; }
     .admin-user-head { display: flex; align-items: center; gap: .85rem; margin-bottom: .85rem; }
@@ -783,6 +783,50 @@
     .memo-ziel-titel { font-weight: 600; font-size: .92rem; }
     .memo-ziel-text { font-size: .82rem; color: var(--muted); }
 
+
+    .app-launcher-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 1.25rem .75rem;
+    }
+    .app-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .6rem;
+      padding: .75rem .25rem;
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--ink);
+      transition: background .15s;
+    }
+    .app-tile:hover { background: var(--brand-light); }
+    .app-tile:hover .app-tile-icon { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(32, 110, 251, .28); }
+    .app-tile:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .app-tile-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #4f8dfc 0%, var(--brand) 55%, var(--brand-dark) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: 0 6px 14px rgba(32, 110, 251, .2);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .app-tile-label {
+      font-size: .82rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.25;
+    }
+    @media (max-width: 560px) {
+      .app-launcher-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem .25rem; }
+      .app-tile-icon { width: 56px; height: 56px; font-size: 1.4rem; border-radius: 14px; }
+    }
+
     .intranet-notif-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -797,7 +841,6 @@
       border-radius: 14px;
       border: 1px solid var(--line);
       background: #fff;
-      border-left: 3px solid var(--brand);
       cursor: pointer;
       transition: transform .15s, box-shadow .15s;
       text-align: left;
@@ -1312,168 +1355,77 @@
             </div>
           </div>
 
+          <div class="content-block app-launcher">
+            <div class="stage-label"><i class="fa-solid fa-grip"></i> Apps</div>
+            <div class="app-launcher-grid">
+              <a href="#teamkalender" class="app-tile" data-tool-id="teamkalender" data-open-view="teamkalender">
+                <span class="app-tile-icon"><i class="fa-solid fa-calendar-days"></i></span>
+                <span class="app-tile-label">Team Kalender</span>
+              </a>
+              <a href="#capacity" class="app-tile" data-nav-proxy="capacity">
+                <span class="app-tile-icon"><i class="fa-solid fa-chart-gantt"></i></span>
+                <span class="app-tile-label">Kapazitätsplanung</span>
+              </a>
+              <a href="#vacation" class="app-tile" data-tool-id="vacation" data-open-view="vacation">
+                <span class="app-tile-icon"><i class="fa-solid fa-umbrella-beach"></i></span>
+                <span class="app-tile-label">Urlaubsplanung</span>
+              </a>
+              <a href="#sop" class="app-tile" data-tool-id="sop" data-open-view="sop">
+                <span class="app-tile-icon"><i class="fa-solid fa-layer-group"></i></span>
+                <span class="app-tile-label">SOP Dashboard</span>
+              </a>
+              <a href="#wissenshub" class="app-tile" data-tool-id="wissenshub" data-open-view="wissenshub">
+                <span class="app-tile-icon"><i class="fa-solid fa-book-open"></i></span>
+                <span class="app-tile-label">Wissenshub</span>
+              </a>
+              <a href="#slide-writing" class="app-tile" data-tool-id="slide-writing" data-open-view="slide-writing">
+                <span class="app-tile-icon"><i class="fa-solid fa-file-powerpoint"></i></span>
+                <span class="app-tile-label">Slide Writing</span>
+              </a>
+              <a href="#recruiting" class="app-tile" data-tool-id="recruiting" data-open-view="recruiting">
+                <span class="app-tile-icon"><i class="fa-solid fa-user-tie"></i></span>
+                <span class="app-tile-label">Recruiting</span>
+              </a>
+              <a href="#image" class="app-tile" data-tool-id="image" data-open-view="image">
+                <span class="app-tile-icon"><i class="fa-solid fa-image"></i></span>
+                <span class="app-tile-label">Bildgenerierung</span>
+              </a>
+              <a href="#onboarding" class="app-tile" data-tool-id="onboarding" data-open-view="onboarding">
+                <span class="app-tile-icon"><i class="fa-solid fa-door-open"></i></span>
+                <span class="app-tile-label">Onboarding</span>
+              </a>
+              <a href="#notes" class="app-tile" data-tool-id="notes" data-open-view="notes">
+                <span class="app-tile-icon"><i class="fa-solid fa-note-sticky"></i></span>
+                <span class="app-tile-label">Notes</span>
+              </a>
+              <a href="#whiteboard" class="app-tile" data-tool-id="whiteboard" data-open-view="whiteboard">
+                <span class="app-tile-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+                <span class="app-tile-label">Whiteboard</span>
+              </a>
+              <a href="#livepoll" class="app-tile" data-tool-id="livepoll" data-open-view="livepoll">
+                <span class="app-tile-icon"><i class="fa-solid fa-signal"></i></span>
+                <span class="app-tile-label">Live Poll</span>
+              </a>
+              <a href="#drucken" class="app-tile" data-tool-id="drucken" data-open-view="drucken">
+                <span class="app-tile-icon"><i class="fa-solid fa-print"></i></span>
+                <span class="app-tile-label">Print</span>
+              </a>
+              <a href="#rechnungen" class="app-tile is-hidden" data-tool-id="rechnungen" data-open-view="rechnungen">
+                <span class="app-tile-icon"><i class="fa-solid fa-file-invoice"></i></span>
+                <span class="app-tile-label">Rechnungen</span>
+              </a>
+              <a href="#signal-layer" class="app-tile" data-tool-id="signal-layer" data-open-view="signal-layer">
+                <span class="app-tile-icon"><i class="fa-solid fa-broadcast-tower"></i></span>
+                <span class="app-tile-label">Signal Layer</span>
+              </a>
+            </div>
+          </div>
+
           <div class="content-block" id="memo-ziel-section" hidden>
             <div class="stage-label"><i class="fa-solid fa-paper-plane"></i> Executive Memos</div>
             <div class="memo-ziel" id="memo-ziel"></div>
           </div>
 
-          <div class="tools-grid">
-            <article class="tool-launch-card tool-launch-card--accent" data-tool-id="slide-writing">
-              <span class="card-chip"><i class="fa-solid fa-file-powerpoint"></i> Consulting Automation</span>
-              <div class="tool-card-copy">
-                <h3>Slide Writing</h3>
-                <p>PowerPoint-Master auslesen, Designstruktur verstehen und neue Consulting-Folien im selben Stil erzeugen.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#slide-writing" class="btn-primary" data-open-view="slide-writing">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card" data-tool-id="recruiting">
-              <span class="card-chip"><i class="fa-solid fa-user-tie"></i> Recruiting</span>
-              <div class="tool-card-copy">
-                <h3>Recruiting Tool</h3>
-                <p>Strukturierte Bewerbungsgespräche mit Bewertung, Timer und Sprachaufnahme.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#recruiting" class="btn-primary" data-open-view="recruiting">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card tool-launch-card--accent" data-tool-id="sop">
-              <span class="card-chip"><i class="fa-solid fa-layer-group"></i> Wissen &amp; Prozesse</span>
-              <div class="tool-card-copy">
-                <h3>SOP Dashboard</h3>
-                <p>Prozessmanagement und Standard Operating Procedures direkt im Intranet.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#sop" class="btn-primary" data-open-view="sop">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card" data-tool-id="image">
-              <span class="card-chip"><i class="fa-solid fa-wand-magic-sparkles"></i> Produktiv-Tool</span>
-              <div class="tool-card-copy">
-                <h3>Bildgenerierung (KI)</h3>
-                <p>Visuals für Präsentationen, Inhalte und Kampagnen - direkt im Browser.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#image" class="btn-primary" data-open-view="image">
-                  <i class="fa-solid fa-image"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card" data-tool-id="teamkalender">
-              <span class="card-chip"><i class="fa-solid fa-calendar-days"></i> Planung &amp; Team</span>
-              <div class="tool-card-copy">
-                <h3>Team-Kalender</h3>
-                <p>Abwesenheiten, Urlaub und Dienstreisen - synchron mit der Team-Datenbank.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#teamkalender" class="btn-primary" data-open-view="teamkalender">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card" data-tool-id="vacation">
-              <span class="card-chip"><i class="fa-solid fa-umbrella-beach"></i> Planung &amp; Team</span>
-              <div class="tool-card-copy">
-                <h3>Urlaubsplanung</h3>
-                <p>Urlaub einreichen, freigeben lassen - genehmigte Tage erscheinen automatisch im Team-Kalender.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#vacation" class="btn-primary" data-open-view="vacation">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card" data-tool-id="notes">
-              <span class="card-chip"><i class="fa-solid fa-note-sticky"></i> Produktivität</span>
-              <div class="tool-card-copy">
-                <h3>Notes Tool</h3>
-                <p>Visuelle Notizen mit Formen, Tabellen, Verbindern und Export - pro Nutzer geschützt.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#notes" class="btn-primary" data-open-view="notes">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card" data-tool-id="whiteboard">
-              <span class="card-chip"><i class="fa-solid fa-chalkboard-user"></i> Kollaboration</span>
-              <div class="tool-card-copy">
-                <h3>Whiteboard</h3>
-                <p>Kollaboratives Whiteboard mit unendlichem Canvas, Sticky Notes, Shapes und Echtzeit-Sync für Workshops und Brainstormings.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#whiteboard" class="btn-primary" data-open-view="whiteboard">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card" data-tool-id="livepoll">
-              <span class="card-chip"><i class="fa-solid fa-signal"></i> Interaktion</span>
-              <div class="tool-card-copy">
-                <h3>Live Poll</h3>
-                <p>Interaktive Präsentationen mit Live-Abstimmungen, Q&amp;A und mobiler Teilnahme per Code oder QR.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#livepoll" class="btn-primary" data-open-view="livepoll">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card" data-tool-id="drucken">
-              <span class="card-chip"><i class="fa-solid fa-print"></i> Produktivität</span>
-              <div class="tool-card-copy">
-                <h3>Print</h3>
-                <p>Dateien an den Bürodrucker geben und Vorlagen scannen - Vorschau und Download im Browser.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#drucken" class="btn-primary" data-open-view="drucken">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card is-hidden" data-tool-id="rechnungen">
-              <span class="card-chip"><i class="fa-solid fa-file-invoice"></i> Finanzen</span>
-              <div class="tool-card-copy">
-                <h3>Rechnungen</h3>
-                <p>E-Rechnungen nach EN 16931 als Factur-X / ZUGFeRD.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#rechnungen" class="btn-primary" data-open-view="rechnungen">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-
-            <article class="tool-launch-card" data-tool-id="signal-layer">
-              <span class="card-chip"><i class="fa-solid fa-broadcast-tower"></i> In Aufbau</span>
-              <div class="tool-card-copy">
-                <h3>Signal Layer</h3>
-                <p>Neues Tool im Aufbau - Inhalt folgt.</p>
-              </div>
-              <div class="card-actions">
-                <a href="#signal-layer" class="btn-primary" data-open-view="signal-layer">
-                  <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Öffnen
-                </a>
-              </div>
-            </article>
-          </div>
         </div>
       </section>
 
@@ -2007,6 +1959,13 @@
           const nav = navItems.find(i => i.dataset.view === target);
           if (nav) setActiveNav(nav);
           setView(target);
+        });
+      });
+
+      document.querySelectorAll('[data-nav-proxy]').forEach(tile => {
+        tile.addEventListener('click', e => {
+          e.preventDefault();
+          document.querySelector(`.nav-item[href="#${tile.dataset.navProxy}"]`)?.click();
         });
       });
 
@@ -2692,7 +2651,7 @@ window.refreshIntranetToolRegistry = function refreshIntranetToolRegistry() {
   const defaults = new Map(window.INTRANET_TOOL_DEFAULTS.map(tool => [tool.id, tool]));
   const tools = [];
   const seen = new Set();
-  const elements = document.querySelectorAll('.nav-item[data-tool-id], .tool-launch-card[data-tool-id]');
+  const elements = document.querySelectorAll('.nav-item[data-tool-id], .app-tile[data-tool-id]');
 
   elements.forEach(element => {
     const id = String(element.dataset.toolId || '').trim();
@@ -2700,7 +2659,7 @@ window.refreshIntranetToolRegistry = function refreshIntranetToolRegistry() {
     seen.add(id);
     const fallback = defaults.get(id) || {};
     const label = element.querySelector('.nav-label-text')?.textContent?.trim()
-      || element.querySelector('h3')?.textContent?.trim()
+      || element.querySelector('.app-tile-label')?.textContent?.trim()
       || fallback.label
       || id.replace(/[-_]+/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
     const iconElement = element.querySelector('i');
@@ -2760,7 +2719,7 @@ window.IntranetAccess = {
       item.classList.toggle('nav-item--hidden', !ok);
       item.setAttribute('aria-hidden', ok ? 'false' : 'true');
     });
-    document.querySelectorAll('.tool-launch-card[data-tool-id]').forEach(card => {
+    document.querySelectorAll('.app-tile[data-tool-id]').forEach(card => {
       const ok = this.canAccessTool(card.dataset.toolId, profile);
       card.classList.toggle('is-hidden', !ok);
     });

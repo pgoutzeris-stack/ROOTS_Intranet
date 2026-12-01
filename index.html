@@ -295,45 +295,42 @@
     .admin-tool-group { display: grid; gap: .35rem; }
     .admin-tool-group[hidden] { display: none; }
     .admin-tool-group-head {
-      display: flex; align-items: center; justify-content: space-between; gap: .5rem;
-      color: var(--muted); font-size: .66rem; font-weight: 650;
+      display: flex; align-items: center; justify-content: flex-start; gap: .45rem;
+      color: var(--muted); font-size: .7rem; font-weight: 700; margin-top: .15rem;
     }
-    .admin-tool-group-count { font-variant-numeric: tabular-nums; color: #8b96a4; }
-    .admin-tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .35rem; }
+    .admin-tool-group-count { font-variant-numeric: tabular-nums; color: var(--brand); background: var(--brand-light); padding: .05rem .42rem; border-radius: 999px; font-size: .64rem; }
+    .admin-tool-group[data-tool-group="inactive"] .admin-tool-group-count { color: var(--muted); background: var(--status-bg); }
+    .admin-tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .5rem; }
     .admin-tool-opt {
-      display: grid; grid-template-columns: 17px minmax(0, 1fr) 16px; align-items: center; gap: .48rem;
-      min-height: 36px; font-size: .78rem; font-weight: 550; color: var(--ink);
-      cursor: pointer; padding: .38rem .52rem; border: 1px solid var(--line); border-radius: 7px;
-      background: var(--bg); user-select: none; transition: border-color .15s, background .15s, color .15s;
+      display: grid; grid-template-columns: 32px minmax(0, 1fr) 36px; align-items: center; gap: .65rem;
+      min-height: 50px; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--bg); font-size: .82rem; font-weight: 600; color: var(--ink);
+      cursor: pointer; user-select: none; transition: border-color .15s, background .15s, box-shadow .15s;
     }
+    .admin-tool-opt:hover { border-color: #c7dbfa; box-shadow: 0 4px 14px rgba(32, 110, 251, .08); }
     .admin-tool-icon {
-      grid-column: 3; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center;
-      color: #9aa5b1; font-size: .68rem; transition: color .15s;
+      grid-column: 1; grid-row: 1; width: 32px; height: 32px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: .85rem;
+      background: var(--status-bg); color: #94a3b8; transition: background .15s, color .15s;
     }
-    .admin-tool-opt input[type="checkbox"] {
-      grid-column: 1; grid-row: 1;
-      -webkit-appearance: none; appearance: none; width: 17px; height: 17px; margin: 0;
-      border: 1.5px solid var(--line); border-radius: 5px; background: var(--bg); cursor: pointer;
-      transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
-    }
-    .admin-tool-opt input[type="checkbox"]:hover { border-color: var(--brand); }
-    .admin-tool-opt input[type="checkbox"]:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
-    .admin-tool-opt input[type="checkbox"]:checked {
-      border-color: var(--brand); background-color: var(--brand);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2 6.4 11l6.1-6.5' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: center; background-size: 11px 11px;
-    }
-    .admin-tool-opt:hover { border-color: #c7dbfa; background: var(--brand-light); }
-    .admin-tool-opt:has(input:checked) { border-color: #bfd5fb; background: var(--brand-light); color: var(--brand-dark); }
-    .admin-tool-opt:has(input:checked) .admin-tool-icon { color: var(--brand); }
-    .admin-tool-opt:not(:has(input:checked)) {
-      border-color: #e7ebf0; background: var(--status-bg); color: #7c8795; opacity: .76;
-    }
-    .admin-tool-opt:not(:has(input:checked)):hover { opacity: 1; border-color: #cfd7e2; }
     .admin-tool-opt .roots-check-label {
       grid-column: 2; grid-row: 1; display: flex; align-items: center;
-      min-width: 0; min-height: 17px; line-height: 1.2; word-break: break-word;
+      min-width: 0; line-height: 1.25; word-break: break-word; color: #64748b; transition: color .15s;
     }
+    .admin-tool-opt input[type="checkbox"] {
+      grid-column: 3; grid-row: 1; justify-self: end;
+      -webkit-appearance: none; appearance: none; width: 36px; height: 20px; margin: 0; flex-shrink: 0;
+      border: none; border-radius: 999px; cursor: pointer; background-color: #cbd5e1;
+      background-image: radial-gradient(circle, #fff 0 7px, transparent 7.5px);
+      background-size: 20px 20px; background-repeat: no-repeat; background-position: 0 50%;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .04);
+      transition: background-color .2s ease, background-position .2s ease;
+    }
+    .admin-tool-opt input[type="checkbox"]:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+    .admin-tool-opt input[type="checkbox"]:checked { background-color: var(--brand); background-position: 16px 50%; }
+    .admin-tool-opt:has(input:checked) { border-color: #bfd5fb; background: #f7faff; }
+    .admin-tool-opt:has(input:checked) .admin-tool-icon { background: var(--brand); color: #fff; }
+    .admin-tool-opt:has(input:checked) .roots-check-label { color: var(--ink); }
 
     .admin-layout { display: grid; grid-template-columns: minmax(280px, 320px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
     @media (max-width: 960px) { .admin-layout { grid-template-columns: 1fr; } }
@@ -3423,7 +3420,10 @@ window.RootsAdminEmployee = {
       list.innerHTML = `<div class="admin-state admin-state--error">${escapeHtml(error.message)}</div>`;
       return;
     }
-    window._adminUsers = data || [];
+    // Technische Konten (KI-Debugzugang) sieht nur Pano in der Nutzerverwaltung.
+    const meEmail = String(window.RootsUser?._p?.email || '').toLowerCase();
+    const hidden = new Set(['claude-debug@roots-consultants.com']);
+    window._adminUsers = (data || []).filter(u => meEmail === 'pgoutzeris@roots-consultants.com' || !hidden.has(String(u.email || '').toLowerCase()));
     window._adminUserEdits = {};
     if (!window._adminUsers.length) {
       list.innerHTML = '<div class="admin-state">Keine Nutzer.</div>';

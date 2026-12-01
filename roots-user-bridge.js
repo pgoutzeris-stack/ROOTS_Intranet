@@ -1511,3 +1511,16 @@
   };
   bootSync(0);
 })();
+
+// Umzug auf roots-intranet.app: nach einer Weiterleitung von der alten Adresse
+// (Marke ?roots_umzug=1) einmal den Hinweis mit der neuen Adresse zeigen.
+(function () {
+  try {
+    if (window.top !== window) return;
+    if (!/[?&]roots_umzug=1(?:&|$)/.test(location.search)) return;
+    const s = document.createElement('script');
+    s.src = '/ROOTS_Intranet/roots-umzug-hinweis.js?v=20261201-1';
+    s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+  } catch (_) { /* ohne Hinweis weiter */ }
+})();

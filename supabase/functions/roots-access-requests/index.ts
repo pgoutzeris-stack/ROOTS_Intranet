@@ -5,6 +5,7 @@ const ROOTS_DOMAIN = "roots-consultants.com";
 const REDIRECT = "https://pgoutzeris-stack.github.io/ROOTS_Intranet/";
 const ALLOWED_ORIGINS = new Set([
   "https://pgoutzeris-stack.github.io",
+  "https://roots-intranet.app",
   "http://localhost:3000",
   "http://localhost:5500",
   "http://localhost:8080",

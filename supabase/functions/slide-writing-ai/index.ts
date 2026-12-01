@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const ALLOWED_ORIGINS = new Set([
   "https://pgoutzeris-stack.github.io",
+  "https://roots-intranet.app",
   "http://localhost:8766",
 ]);
 const MODEL = "gemini-2.5-flash";

@@ -1526,11 +1526,11 @@
           .profile-panel { max-width: 920px; flex-shrink: 0; }
           .profile-top #rus-zoom-controls { display: none !important; margin-top: .75rem !important; gap: .4rem !important; }
           .profile-top #rus-zoom-controls input[type=range] { min-width: 0; }
-          .profile-top.is-editing #rus-zoom-controls { display: flex !important; }
+
           .profile-top > div:first-child { display: flex; flex-direction: column; }
           #rus-zoom-controls { order: 2; }
           .rus-av-actions { order: 3; display: none; margin-top: .5rem; justify-content: center; gap: .5rem; }
-          .profile-top.is-editing .rus-av-actions { display: flex; }
+
           .rus-av-actions button { border: none; background: none; font: inherit; font-size: .75rem; font-weight: 600; color: var(--brand); cursor: pointer; padding: 2px 4px; }
           .rus-av-actions button:hover { text-decoration: underline; }
           .profile-top { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 1.75rem; align-items: start; }
@@ -1545,6 +1545,58 @@
           .rus-sig-preview { padding: 1rem 1.1rem; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); overflow-x: auto; }
           .rus-sig-preview img { display: block; }
           .profile-panel .admin-detail-actions { margin-top: 1rem; padding-top: 0; border-top: none; }
+        </style>
+        <div id="rus-av-modal" class="av-modal" hidden>
+          <div class="av-modal-card" role="dialog" aria-modal="true" aria-labelledby="av-modal-title">
+            <div class="av-modal-head">
+              <h3 id="av-modal-title">Profilbild bearbeiten</h3>
+              <button type="button" class="admin-icon-btn" data-av="cancel" title="Schließen"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="av-stage"><canvas id="av-canvas" width="560" height="560"></canvas></div>
+            <div class="av-tabs" role="tablist">
+              <button type="button" class="av-tab is-active" data-av-tab="zuschnitt"><i class="fa-solid fa-crop-simple"></i> Zuschnitt</button>
+              <button type="button" class="av-tab" data-av-tab="licht"><i class="fa-solid fa-sun"></i> Licht &amp; Farbe</button>
+            </div>
+            <div class="av-panel" data-av-panel="zuschnitt">
+              <label class="av-slider"><span><i class="fa-solid fa-magnifying-glass"></i> Zoom</span><input type="range" data-av-k="scale" min="0.5" max="4" step="0.01"><output></output></label>
+            </div>
+            <div class="av-panel" data-av-panel="licht" hidden>
+              <label class="av-slider"><span><i class="fa-solid fa-sun"></i> Helligkeit</span><input type="range" data-av-k="brightness" min="0.5" max="1.5" step="0.01"><output></output></label>
+              <label class="av-slider"><span><i class="fa-solid fa-circle-half-stroke"></i> Kontrast</span><input type="range" data-av-k="contrast" min="0.5" max="1.5" step="0.01"><output></output></label>
+              <label class="av-slider"><span><i class="fa-solid fa-droplet"></i> Sättigung</span><input type="range" data-av-k="saturation" min="0" max="2" step="0.01"><output></output></label>
+              <label class="av-slider"><span><i class="fa-solid fa-temperature-half"></i> Wärme</span><input type="range" data-av-k="warmth" min="0" max="0.5" step="0.01"><output></output></label>
+            </div>
+            <div class="av-modal-foot">
+              <button type="button" class="admin-icon-btn" data-av="new" title="Anderes Foto"><i class="fa-solid fa-upload"></i></button>
+              <button type="button" class="admin-icon-btn" data-av="reset" title="Zurücksetzen"><i class="fa-solid fa-rotate-left"></i></button>
+              <span class="av-spacer"></span>
+              <button type="button" class="admin-btn admin-btn--ghost" data-av="cancel">Abbrechen</button>
+              <button type="button" class="admin-btn admin-btn--primary" data-av="apply"><i class="fa-solid fa-check"></i> Übernehmen</button>
+            </div>
+          </div>
+        </div>
+        <style>
+          .av-modal { position: fixed; inset: 0; z-index: 10050; background: rgba(15,23,42,.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+          .av-modal[hidden] { display: none; }
+          .av-modal-card { width: 100%; max-width: 540px; max-height: calc(100vh - 2rem); overflow-y: auto; background: var(--bg, #fff); border-radius: 16px; box-shadow: 0 24px 64px rgba(0,0,0,.25); padding: 1.1rem 1.25rem 1.25rem; }
+          .av-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .9rem; }
+          .av-modal-head h3 { margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--ink); }
+          .av-stage { position: relative; border-radius: 12px; overflow: hidden; background: #0f172a; aspect-ratio: 1; }
+          .av-stage canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+          .av-stage canvas.is-dragging { cursor: grabbing; }
+          .av-tabs { display: flex; gap: .35rem; margin: 1rem 0 .75rem; padding: 3px; background: var(--surface, #f1f5f9); border-radius: 999px; }
+          .av-tab { flex: 1; height: 34px; border: none; border-radius: 999px; background: transparent; font: inherit; font-size: .8rem; font-weight: 600; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+          .av-tab.is-active { background: var(--bg, #fff); color: var(--brand); box-shadow: 0 1px 4px rgba(15,23,42,.12); }
+          .av-panel { display: grid; gap: .7rem; }
+          .av-panel[hidden] { display: none; }
+          .av-slider { display: grid; grid-template-columns: 118px minmax(0,1fr) 40px; align-items: center; gap: .6rem; font-size: .8rem; font-weight: 600; color: var(--ink); }
+          .av-slider span i { width: 16px; color: var(--muted); margin-right: .25rem; }
+          .av-slider input { width: 100%; accent-color: var(--brand); }
+          .av-slider output { font-size: .74rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+          .av-modal-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+          .av-modal-foot .admin-btn { height: 38px; padding: 0 .95rem; font-size: .82rem; }
+          .av-spacer { flex: 1; }
+          @media (max-width: 480px) { .av-slider { grid-template-columns: 1fr 40px; } .av-slider span { grid-column: 1 / -1; } }
         </style>
         <div class="admin-detail-panel profile-panel">
           <div class="admin-section-title">Profil</div>
@@ -4061,6 +4113,10 @@ window.RootsUser = {
   },
 
   _cs: null,
+  _avFilter(st){
+    const b=st?.brightness??1,c=st?.contrast??1,sa=st?.saturation??1,w=st?.warmth??0;
+    return `brightness(${b}) contrast(${c}) saturate(${sa})`+(w>0?` sepia(${w})`:'');
+  },
   _cropDraw(){
     const c=document.getElementById('rus-crop-canvas');if(!c)return;
     const cx=c.getContext('2d');cx.clearRect(0,0,120,120);
@@ -4077,7 +4133,69 @@ window.RootsUser = {
     const dx=(120-dw)/2+x,dy=(120-dh)/2+y;
     cx.save();cx.beginPath();cx.arc(60,60,60,0,Math.PI*2);cx.clip();
     cx.fillStyle='#eff6ff';cx.fillRect(0,0,120,120);
+    cx.filter=this._avFilter(this._cs);
     cx.drawImage(img,dx,dy,dw,dh);cx.restore();
+  },
+  _avOpen(){
+    if(!this._cs?.img)return;
+    const m=document.getElementById('rus-av-modal');if(!m)return;
+    const k=['scale','x','y','brightness','contrast','saturation','warmth'];
+    this._avBackup=Object.fromEntries(k.map(n=>[n,this._cs[n]]));
+    this._avBind();this._avSync();this._avTab('zuschnitt');
+    m.hidden=false;this._avDraw();
+  },
+  _avClose(apply){
+    const m=document.getElementById('rus-av-modal');if(m)m.hidden=true;
+    if(!apply&&this._avBackup)Object.assign(this._cs,this._avBackup);
+    this._avBackup=null;this._cropDraw();
+    if(apply)this.saveSettings();
+  },
+  _avTab(name){
+    document.querySelectorAll('#rus-av-modal [data-av-tab]').forEach(b=>b.classList.toggle('is-active',b.dataset.avTab===name));
+    document.querySelectorAll('#rus-av-modal [data-av-panel]').forEach(p=>{p.hidden=p.dataset.avPanel!==name;});
+  },
+  _avSync(){
+    document.querySelectorAll('#rus-av-modal [data-av-k]').forEach(inp=>{
+      const key=inp.dataset.avK,v=this._cs[key]??(key==='warmth'?0:1);
+      inp.value=String(v);
+      const out=inp.parentElement.querySelector('output');
+      if(out)out.textContent=key==='scale'?Math.round(v*100)+' %':(key==='warmth'?'+':'')+Math.round((key==='warmth'?v*200:(v-1)*100))+(key==='warmth'?'':' %');
+    });
+  },
+  _avDraw(){
+    const c=document.getElementById('av-canvas');if(!c||!this._cs?.img)return;
+    const S=c.width,r=S/2-S*0.06,f=(2*r)/120,cx=c.getContext('2d');
+    const{img,scale,x,y,baseScale}=this._cs;
+    const eff=baseScale*scale*f,dw=img.naturalWidth*eff,dh=img.naturalHeight*eff;
+    const dx=(S-dw)/2+x*f,dy=(S-dh)/2+y*f;
+    cx.clearRect(0,0,S,S);cx.fillStyle='#0f172a';cx.fillRect(0,0,S,S);
+    cx.save();cx.filter=this._avFilter(this._cs);cx.drawImage(img,dx,dy,dw,dh);cx.restore();
+    // Bereich ausserhalb des Kreises abdunkeln, Kreis als Haarlinie
+    cx.save();cx.fillStyle='rgba(15,23,42,.6)';cx.beginPath();cx.rect(0,0,S,S);cx.arc(S/2,S/2,r,0,Math.PI*2,true);cx.fill('evenodd');cx.restore();
+    cx.save();cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=2;cx.beginPath();cx.arc(S/2,S/2,r,0,Math.PI*2);cx.stroke();cx.restore();
+    this._avR=r/S;
+  },
+  _avBind(){
+    if(this._avBound)return;this._avBound=true;
+    const m=document.getElementById('rus-av-modal'),c=document.getElementById('av-canvas');
+    // Ziehen und Zoomen im Pop-up: Koordinaten im 120er-Raum des Profilbilds, Kreis = 88 % der Buehne
+    const toUnits=()=>120/(c.getBoundingClientRect().width*(this._avR?this._avR*2:0.88));
+    let drag=null;
+    c.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);c.classList.add('is-dragging');});
+    c.addEventListener('pointermove',e=>{if(!drag)return;const u=toUnits();this._cs.x+=(e.clientX-drag.x)*u;this._cs.y+=(e.clientY-drag.y)*u;drag={x:e.clientX,y:e.clientY};this._avDraw();});
+    const end=()=>{drag=null;c.classList.remove('is-dragging');};
+    c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+    c.addEventListener('wheel',e=>{e.preventDefault();this._cs.scale=Math.min(4,Math.max(0.5,this._cs.scale*(e.deltaY<0?1.06:1/1.06)));this._avSync();this._avDraw();},{passive:false});
+    m.querySelectorAll('[data-av-k]').forEach(inp=>inp.addEventListener('input',()=>{this._cs[inp.dataset.avK]=parseFloat(inp.value);this._avSync();this._avDraw();}));
+    m.querySelectorAll('[data-av-tab]').forEach(b=>b.addEventListener('click',()=>this._avTab(b.dataset.avTab)));
+    m.addEventListener('click',e=>{
+      const a=e.target.closest('[data-av]')?.dataset.av;
+      if(e.target===m||a==='cancel')return this._avClose(false);
+      if(a==='apply')return this._avClose(true);
+      if(a==='reset'){Object.assign(this._cs,{scale:1,x:0,y:0,brightness:1,contrast:1,saturation:1,warmth:0});this._avSync();this._avDraw();}
+      if(a==='new'){m.hidden=true;this._avBackup=null;this._openEditorAfterLoad=true;document.getElementById('rus-file-input')?.click();}
+    });
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)this._avClose(false);});
   },
   _cropLoad(file){
     if(!file||!file.type.startsWith('image/'))return;
@@ -4119,7 +4237,8 @@ window.RootsUser = {
     const img=new Image();
     img.onload=()=>{
       const baseScale=crop?.baseScale??Math.max(120/img.naturalWidth,120/img.naturalHeight);
-      this._cs={img,baseScale,scale:crop?.scale??1,x:crop?.x??0,y:crop?.y??0,dragging:false,lastX:0,lastY:0,sourceSrc:safeSrc};
+      this._cs={img,baseScale,scale:crop?.scale??1,x:crop?.x??0,y:crop?.y??0,brightness:crop?.brightness??1,contrast:crop?.contrast??1,saturation:crop?.saturation??1,warmth:crop?.warmth??0,dragging:false,lastX:0,lastY:0,sourceSrc:safeSrc};
+      if(this._openEditorAfterLoad){this._openEditorAfterLoad=false;this._avOpen();}
       const sl=document.getElementById('rus-zoom-slider');
       const rb=document.getElementById('rus-reset-zoom');
       if(sl){sl.disabled=false;sl.value=String(this._cs.scale);}
@@ -4148,13 +4267,13 @@ window.RootsUser = {
       if(dragged){dragged=false;return;}
       if(rb&&(e.target===rb||rb.contains(e.target)))return;
       if(sl&&e.target===sl)return;
-      if(this._cs&&this._cs.img&&top&&!top.classList.contains('is-editing')){setEditing(true);return;}
-      if(!(this._cs&&this._cs.img))fi.click();
+      if(this._cs&&this._cs.img){this._avOpen();return;}
+      this._openEditorAfterLoad=true;fi.click();
     });
     document.getElementById('rus-av-new')?.addEventListener('click',()=>fi.click());
     document.getElementById('rus-av-done')?.addEventListener('click',()=>setEditing(false));
     fi.addEventListener('change',()=>{
-      if(fi.files&&fi.files[0]){this._cropLoad(fi.files[0]);setEditing(true);}
+      if(fi.files&&fi.files[0]){this._openEditorAfterLoad=true;this._cropLoad(fi.files[0]);}
       fi.value='';
     });
     c.addEventListener('mousedown',e=>{
@@ -4222,6 +4341,7 @@ window.RootsUser = {
     cx.fillStyle='#ffffff';cx.fillRect(0,0,240,240);
     cx.save();cx.beginPath();cx.arc(120,120,120,0,Math.PI*2);cx.clip();
     cx.fillStyle='#eff6ff';cx.fillRect(0,0,240,240);
+    cx.filter=this._avFilter(this._cs);
     cx.drawImage(img,dx,dy,dw,dh);cx.restore();
     return out.toDataURL('image/jpeg',0.88);
   },
@@ -4363,7 +4483,7 @@ window.RootsUser = {
       const appSettings = { ...(this._p?.app_settings || {}) };
       if (this._cs?.img) {
         av = this._getCroppedDataURL();
-        appSettings.avatar_crop = { x: this._cs.x, y: this._cs.y, scale: this._cs.scale, baseScale: this._cs.baseScale };
+        appSettings.avatar_crop = { x: this._cs.x, y: this._cs.y, scale: this._cs.scale, baseScale: this._cs.baseScale, brightness: this._cs.brightness ?? 1, contrast: this._cs.contrast ?? 1, saturation: this._cs.saturation ?? 1, warmth: this._cs.warmth ?? 0 };
         if (this._cs.sourceSrc?.startsWith('data:')) appSettings.avatar_source = this._cs.sourceSrc;
       }
       const payload = { full_name: name, position: pos, linkedin_url: li || null, avatar_url: av, app_settings: appSettings };

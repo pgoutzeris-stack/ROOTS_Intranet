@@ -2081,6 +2081,31 @@
       <div id="rus-sig-missing" class="rus-sig-missing" hidden></div>
       <div id="rus-sig-preview" class="rus-sig-preview"></div>
     </div>
+    <style>
+      #rus-pw { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line, #e2e8f0); }
+      #rus-pw .rus-pw-title { display: block; font-size: .875rem; font-weight: 600; color: var(--ink, #0f172a); margin-bottom: .65rem; }
+      #rus-pw .rus-pw-fields { display: grid; gap: .6rem; }
+      #rus-pw .rus-pw-field { position: relative; }
+      #rus-pw input { width: 100%; height: 44px; padding: 0 44px 0 12px; border: 1px solid var(--line, #e2e8f0); border-radius: 8px; font-family: inherit; font-size: .9rem; color: var(--ink, #0f172a); background: var(--bg, #fff); outline: none; box-sizing: border-box; }
+      #rus-pw input:focus { border-color: var(--brand, #206efb); }
+      #rus-pw .rus-pw-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: none; background: none; color: var(--muted, #94a3b8); cursor: pointer; border-radius: 6px; }
+      #rus-pw .rus-pw-eye:hover { color: var(--brand, #206efb); }
+      #rus-pw .rus-pw-btn { margin-top: .75rem; display: inline-flex; align-items: center; gap: .4rem; height: 38px; padding: 0 1rem; border: none; border-radius: 999px; background: var(--brand-light, #eff6ff); color: var(--brand, #206efb); font-family: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+      #rus-pw .rus-pw-btn:disabled { opacity: .6; cursor: default; }
+      #rus-pw .rus-pw-msg { margin-top: .6rem; padding: .5rem .75rem; border-radius: 8px; font-size: .82rem; }
+      #rus-pw .rus-pw-msg.is-ok { background: #ecfdf5; color: #047857; }
+      #rus-pw .rus-pw-msg.is-err { background: #fef2f2; color: #dc2626; }
+    </style>
+    <div id="rus-pw">
+      <span class="rus-pw-title">Passwort ändern</span>
+      <div class="rus-pw-fields">
+        <div class="rus-pw-field"><input id="rus-pw-current" type="password" autocomplete="current-password" placeholder="Aktuelles Passwort"><button type="button" class="rus-pw-eye" data-pw-eye="rus-pw-current" title="Anzeigen"><i class="fa-solid fa-eye"></i></button></div>
+        <div class="rus-pw-field"><input id="rus-pw-new" type="password" autocomplete="new-password" placeholder="Neues Passwort (mind. 8 Zeichen)"><button type="button" class="rus-pw-eye" data-pw-eye="rus-pw-new" title="Anzeigen"><i class="fa-solid fa-eye"></i></button></div>
+        <div class="rus-pw-field"><input id="rus-pw-confirm" type="password" autocomplete="new-password" placeholder="Neues Passwort wiederholen"><button type="button" class="rus-pw-eye" data-pw-eye="rus-pw-confirm" title="Anzeigen"><i class="fa-solid fa-eye"></i></button></div>
+      </div>
+      <button type="button" class="rus-pw-btn" id="rus-pw-save" onclick="window.RootsUser.changePassword()"><i class="fa-solid fa-key"></i> Passwort ändern</button>
+      <div id="rus-pw-msg" class="rus-pw-msg" hidden></div>
+    </div>
     <div style="display:flex;gap:.75rem;margin-top:1.5rem">
       <button id="rus-save" onclick="window.RootsUser.saveSettings()" style="flex:1;height:44px;background:#206efb;color:#fff;border:none;border-radius:999px;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .2s">Speichern</button>
       <button onclick="window.RootsUser.closeSettings()" style="height:44px;padding:0 1.25rem;background:none;border:1px solid var(--line,#e2e8f0);color:var(--ink,#0f172a);border-radius:999px;font-family:inherit;font-size:.9rem;cursor:pointer">Abbrechen</button>
@@ -4198,6 +4223,7 @@ window.RootsUser = {
     document.getElementById('rus-position').value = p.position || '';
     document.getElementById('rus-linkedin').value = p.linkedin_url || '';
     document.getElementById('rus-msg').style.display = 'none';
+    this._resetPasswordForm();
     document.getElementById('roots-user-settings-modal').style.display = 'flex';
     this._bindSignatureInputs();
     this.renderSignature();
@@ -4252,6 +4278,57 @@ window.RootsUser = {
     const ok = await window.RootsSignature.copy(sig.html, sig.plain);
     if (ok) window.RootsUiToast?.success('In Outlook unter Einstellungen > Signaturen mit Cmd+V einfügen.', 'Signatur kopiert');
     else window.RootsUiToast?.error('Bitte die Vorschau markieren und manuell kopieren.', 'Kopieren fehlgeschlagen');
+  },
+
+  _resetPasswordForm() {
+    ['rus-pw-current', 'rus-pw-new', 'rus-pw-confirm'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.value = ''; el.type = 'password'; }
+    });
+    document.querySelectorAll('#rus-pw .rus-pw-eye i').forEach((i) => { i.className = 'fa-solid fa-eye'; });
+    const msg = document.getElementById('rus-pw-msg');
+    if (msg) msg.hidden = true;
+    if (this._pwEyesBound) return;
+    this._pwEyesBound = true;
+    document.querySelectorAll('#rus-pw [data-pw-eye]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.pwEye);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.querySelector('i').className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        btn.title = show ? 'Verbergen' : 'Anzeigen';
+      });
+    });
+  },
+
+  async changePassword() {
+    const btn = document.getElementById('rus-pw-save');
+    const msg = document.getElementById('rus-pw-msg');
+    const show = (text, ok) => { if (!msg) return; msg.textContent = text; msg.className = 'rus-pw-msg ' + (ok ? 'is-ok' : 'is-err'); msg.hidden = false; };
+    const current = document.getElementById('rus-pw-current')?.value || '';
+    const next = document.getElementById('rus-pw-new')?.value || '';
+    const confirm = document.getElementById('rus-pw-confirm')?.value || '';
+    const email = this._p?.email;
+    if (!this._sb || !this._uid || !email) { show('Nicht angemeldet. Bitte neu einloggen.', false); return; }
+    if (!current) { show('Bitte das aktuelle Passwort eingeben.', false); return; }
+    if (next.length < 8) { show('Das neue Passwort braucht mindestens 8 Zeichen.', false); return; }
+    if (next !== confirm) { show('Die neuen Passwörter stimmen nicht überein.', false); return; }
+    if (next === current) { show('Das neue Passwort entspricht dem aktuellen.', false); return; }
+    const orig = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Wird geändert…'; }
+    try {
+      const { error: authErr } = await this._sb.auth.signInWithPassword({ email, password: current });
+      if (authErr) { show('Das aktuelle Passwort ist falsch.', false); return; }
+      const { error } = await this._sb.auth.updateUser({ password: next });
+      if (error) throw error;
+      this._resetPasswordForm();
+      show('Passwort geändert.', true);
+    } catch (e) {
+      show(e.message || 'Passwort konnte nicht geändert werden.', false);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+    }
   },
 
   async saveSettings() {

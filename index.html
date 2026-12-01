@@ -260,8 +260,10 @@
     }
     .admin-field-hint--notice i { color: var(--brand); }
     .admin-field { position: relative; }
-    .admin-hint { position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; color: var(--brand); font-size: .78rem; cursor: help; outline: none; z-index: 5; }
-    .admin-hint--inline { position: relative; top: auto; right: auto; vertical-align: -3px; margin-left: .15rem; text-transform: none; letter-spacing: normal; }
+    .admin-hint { position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 15px; line-height: 1; color: var(--brand); font-size: .78rem; cursor: default; outline: none; z-index: 5; }
+    .admin-hint i { display: block; line-height: 1; }
+    .admin-tools-label:has(.admin-hint) { display: inline-flex; align-items: center; gap: .3rem; }
+    .admin-hint--inline { position: relative; top: auto; right: auto; height: 14px; width: 14px; text-transform: none; letter-spacing: normal; }
     .admin-hint:focus-visible { box-shadow: var(--shadow-focus); border-radius: 50%; }
     .admin-hint-tip {
       position: absolute; top: calc(100% + 6px); right: -6px; width: max-content; max-width: 260px;
@@ -3206,7 +3208,7 @@ window.RootsAdminEmployee = {
 
   toolsHeadingHtml(label = 'Freigegebene Tools') {
     window.refreshIntranetToolRegistry?.();
-    return `<div class="admin-tools-head"><span class="admin-tools-label">${escapeHtml(label)} ${this.hintHtml('Die Person sieht nur freigegebene Tools, auch als Admin. Änderungen gelten sofort.', false, true)}</span><span class="admin-tools-count">${window.INTRANET_TOOLS.length} Tools</span></div>`;
+    return `<div class="admin-tools-head"><span class="admin-tools-label">${escapeHtml(label)}${this.hintHtml('Die Person sieht nur freigegebene Tools, auch als Admin. Änderungen gelten sofort.', false, true)}</span><span class="admin-tools-count">${window.INTRANET_TOOLS.length} Tools</span></div>`;
   },
 
   renderCreateForm() {

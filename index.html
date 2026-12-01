@@ -3298,7 +3298,7 @@ window.RootsAdminEmployee = {
       <form id="roots-admin-employee-form" autocomplete="off">
         <div class="admin-section-title">Personal</div>
         <div class="admin-form-grid">
-          <div class="admin-field span-2"><label for="aec-personal-id">Personal-ID</label><input class="modern-input admin-readonly" id="aec-personal-id" type="text" value="${escapeHtml(u.id)}" readonly tabindex="-1">${this.hintHtml('Wird automatisch vergeben und lässt sich nicht ändern.')}</div>
+          <div class="admin-field span-2"><label for="aec-personal-id">Personal-ID</label><input class="modern-input admin-readonly" id="aec-personal-id" type="text" value="${escapeHtml(u.id)}" readonly tabindex="-1">${this.hintHtml('Individuelle Datenbank-ID (Supabase). Dient zur Identifikation der Person im Backend.')}</div>
           <div class="admin-field"><label for="aec-salutation">Ansprache</label>
             <select class="modern-select" id="aec-salutation">
               <option value="" ${!u.salutation ? 'selected' : ''}>-</option>

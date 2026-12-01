@@ -301,7 +301,8 @@
     .admin-tool-group-count { font-variant-numeric: tabular-nums; color: var(--brand); background: var(--brand-light); padding: .05rem .42rem; border-radius: 999px; font-size: .64rem; }
     .admin-tool-group[data-tool-group="inactive"] .admin-tool-group-count { color: var(--muted); background: var(--status-bg); }
     .admin-tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .5rem; }
-    .admin-tool-opt {
+    .admin-tool-opt, .admin-field label.admin-tool-opt {
+      margin: 0; letter-spacing: normal;
       display: grid; grid-template-columns: 32px minmax(0, 1fr) 36px; align-items: center; gap: .65rem;
       min-height: 50px; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 12px;
       background: var(--bg); font-size: .82rem; font-weight: 600; color: var(--ink);
@@ -2927,7 +2928,7 @@ window.IntranetAccess = {
       <div style="display:flex;justify-content:flex-end;margin:.55rem 0 .2rem">
         <button type="button" class="admin-btn admin-btn--ghost admin-btn--compact" data-reset-email="${escapeHtml(u.email || '')}" onclick="window.RootsAdminEmployee?.sendPasswordReset(this.dataset.resetEmail)"><i class="fa-solid fa-key"></i> Passwort-Reset senden</button>
       </div>
-      <div class="admin-tools-head"><span class="admin-tools-label">Sichtbare Tools</span><span class="admin-tools-count">${window.INTRANET_TOOLS.length} Tools</span></div>
+      <div class="admin-tools-head"><span class="admin-tools-label">Freigegebene Tools</span><span class="admin-tools-count">${window.INTRANET_TOOLS.length} Tools</span></div>
       <div class="admin-tool-groups">${toolChecks}</div>
       <div class="admin-tools-head"><span class="admin-tools-label">Rechte im Signal Layer</span></div>
       <div class="admin-tool-grid"><label class="admin-tool-opt"><input type="checkbox" data-uid="${u.id}" data-recht="roots_assets" ${edits.roots_assets ? 'checked' : ''}><span class="roots-check-label">ROOTS-LinkedIn-Assets</span><span class="admin-tool-icon" aria-hidden="true"><i class="fa-brands fa-linkedin"></i></span></label></div>
@@ -3190,7 +3191,7 @@ window.RootsAdminEmployee = {
     return window.IntranetAccess.toolGroupsHtml(edits.allowed_tools, { className: 'aec-tool' });
   },
 
-  toolsHeadingHtml(label = 'Sichtbare Intranet-Tools') {
+  toolsHeadingHtml(label = 'Freigegebene Tools') {
     window.refreshIntranetToolRegistry?.();
     return `<div class="admin-tools-head"><span class="admin-tools-label">${escapeHtml(label)}</span><span class="admin-tools-count">${window.INTRANET_TOOLS.length} Tools</span></div>`;
   },

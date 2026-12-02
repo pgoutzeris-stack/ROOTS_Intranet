@@ -1517,7 +1517,7 @@
         <iframe
           class="tool-iframe"
           title="ROOTS Rechnungen"
-          data-src="/ROOTS_Rechnungen/?authBroker=v1&v=20261201-86"
+          data-src="/ROOTS_Rechnungen/?authBroker=v1&v=20261202-87"
           sandbox="allow-scripts allow-forms allow-downloads allow-modals"
           referrerpolicy="no-referrer"
           allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; usb 'none'"></iframe>
@@ -5930,6 +5930,16 @@ async function rootsHandleRechnungenRequest(sb, payload) {
     }
     case 'verify':
       return unwrap(await sb.rpc('rg_verify', { p_invoice: payload.id ? uuid(payload.id) : null }));
+    case 'editing':
+      // Wer bearbeitet gerade welchen Entwurf (Eintraege juenger als 90 s)
+      return { editing: unwrap(await sb.from('rg_editing').select('invoice_id,email,since,at').gt('at', new Date(Date.now() - 90000).toISOString())) || [] };
+    case 'edit_touch': {
+      const rows = unwrap(await sb.rpc('rg_edit_touch', { p_invoice: uuid(payload.id), p_take: payload.take === true })) || [];
+      return { holder: rows[0] || null };
+    }
+    case 'edit_release':
+      unwrap(await sb.rpc('rg_edit_release', { p_invoice: uuid(payload.id) }));
+      return { ok: true };
     case 'mail_draft_put': {
       // Entwurf fuer das Outlook-Add-in (rg_mail_drafts, nur eigene Zeilen per RLS)
       const fileName = String(payload.file_name || '');

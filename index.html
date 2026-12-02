@@ -1558,6 +1558,8 @@
           .rus-sig-preview { padding: 1rem 1.1rem; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); overflow-x: auto; }
           .rus-sig-preview img { display: block; }
           .profile-panel .admin-detail-actions { margin-top: 1rem; padding-top: 0; border-top: none; }
+          .profile-panel .rus-actions { flex-direction: row-reverse; justify-content: flex-start; }
+          .profile-panel .rus-actions--final { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
         </style>
         <div id="rus-av-modal" class="av-modal" hidden>
           <div class="av-modal-card" role="dialog" aria-modal="true" aria-labelledby="av-modal-title">
@@ -1640,10 +1642,6 @@
               <div class="admin-field span-2"><label for="rus-linkedin">LinkedIn</label><input id="rus-linkedin" type="url" placeholder="https://linkedin.com/in/..."></div>
             </div>
           </div>
-          <div class="admin-detail-actions">
-            <button type="button" id="rus-save" class="admin-btn admin-btn--primary" onclick="window.RootsUser.saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Speichern</button>
-            <span id="rus-msg" class="admin-form-msg"></span>
-          </div>
 
           <div class="admin-section-title" id="rus-pw">Passwort</div>
           <div class="admin-form-grid">
@@ -1651,7 +1649,7 @@
             <div class="admin-field"><label for="rus-pw-new">Neues Passwort</label><div class="rus-pw-field"><input id="rus-pw-new" type="password" autocomplete="new-password" placeholder="mind. 8 Zeichen"><button type="button" class="rus-pw-eye" data-pw-eye="rus-pw-new" title="Anzeigen"><i class="fa-solid fa-eye"></i></button></div></div>
             <div class="admin-field"><label for="rus-pw-confirm">Wiederholen</label><div class="rus-pw-field"><input id="rus-pw-confirm" type="password" autocomplete="new-password"><button type="button" class="rus-pw-eye" data-pw-eye="rus-pw-confirm" title="Anzeigen"><i class="fa-solid fa-eye"></i></button></div></div>
           </div>
-          <div class="admin-detail-actions">
+          <div class="admin-detail-actions rus-actions">
             <button type="button" id="rus-pw-save" class="admin-btn admin-btn--ghost" onclick="window.RootsUser.changePassword()"><i class="fa-solid fa-key"></i> Passwort ändern</button>
             <span id="rus-pw-msg" class="admin-form-msg"></span>
           </div>
@@ -1659,8 +1657,12 @@
           <div class="admin-section-title">E-Mail-Signatur</div>
           <div id="rus-sig-missing" class="rus-sig-missing" hidden></div>
           <div id="rus-sig-preview" class="rus-sig-preview"></div>
-          <div class="admin-detail-actions">
+          <div class="admin-detail-actions rus-actions">
             <button type="button" class="admin-btn admin-btn--ghost" onclick="window.RootsUser.copySignature()"><i class="fa-solid fa-copy"></i> Signatur kopieren</button>
+          </div>
+          <div class="admin-detail-actions rus-actions rus-actions--final">
+            <button type="button" id="rus-save" class="admin-btn admin-btn--primary" onclick="window.RootsUser.saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Speichern</button>
+            <span id="rus-msg" class="admin-form-msg"></span>
           </div>
         </div>
       </section>

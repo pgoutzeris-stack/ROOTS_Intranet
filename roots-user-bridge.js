@@ -1530,7 +1530,7 @@
   try {
     if (window.rootsFehlerDe) return;
     const s = document.createElement('script');
-    s.src = '/ROOTS_Intranet/roots-fehler-de.js?v=20261202-1';
+    s.src = '/ROOTS_Intranet/roots-fehler-de.js?v=20261202-2';
     (document.head || document.documentElement).appendChild(s);
   } catch (_) { /* ohne Uebersetzung weiter */ }
 })();

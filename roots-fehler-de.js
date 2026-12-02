@@ -68,6 +68,17 @@
   };
 
   const MUSTER = [
+    [/tainted canvases may not be exported/i,
+      () => 'Dieses Bild lässt sich nicht bearbeiten. Bitte als Datei neu hochladen.'],
+    [/^failed to execute '[^']+' on '[^']+': (.+)$/i, m => uebersetze(m[1]) !== m[1] ? uebersetze(m[1]) : 'Aktion im Browser fehlgeschlagen. Bitte Seite neu laden.'],
+    [/^the operation is insecure\.?$/i, () => 'Dieses Bild lässt sich nicht bearbeiten. Bitte als Datei neu hochladen.'],
+    [/^the operation was aborted\.?$/i, () => 'Vorgang abgebrochen.'],
+    [/^the user aborted a request\.?$/i, () => 'Vorgang abgebrochen.'],
+    [/^quotaexceedederror|exceeded the quota/i, () => 'Speicher im Browser ist voll. Bitte Seite neu laden.'],
+    [/^the string did not match the expected pattern\.?$/i, () => 'Ungültige Eingabe. Bitte Format prüfen.'],
+    [/^unexpected token .* in json|^unexpected end of json input|is not valid json/i, () => 'Antwort des Servers ist fehlerhaft. Bitte erneut versuchen.'],
+    [/^cannot read propert(?:y|ies) of (?:null|undefined)/i, () => 'Interner Fehler. Bitte Seite neu laden.'],
+    [/^(?:\w+ )?is not a function$|is not defined$/i, () => 'Interner Fehler. Bitte Seite neu laden.'],
     [/^for security purposes, you can only request this (?:once every|after) (\d+) seconds?\.?$/i,
       m => `Aus Sicherheitsgründen bitte ${m[1]} Sekunden warten und dann erneut versuchen.`],
     [/^email address "?([^"]+)"? is invalid$/i, () => 'Bitte gib eine gültige E-Mail-Adresse ein.'],
@@ -97,7 +108,8 @@
   function uebersetze(text) {
     if (text == null) return text;
     const roh = String(text);
-    const kern = roh.trim();
+    const symbol = (roh.trim().match(/^[^\p{L}\p{N}"'(]+/u) || [''])[0];
+    const kern = roh.trim().slice(symbol.length);
     if (!kern || kern.length > 300) return roh;
     // Praefixe wie "Fehler: ..." oder "Speichern fehlgeschlagen: ..." erhalten
     const teile = kern.match(/^(.*?:\s+)?(.+)$/s);
@@ -105,10 +117,10 @@
     if (teile && teile[1] && !/^https?:/i.test(teile[1])) kandidaten.push([teile[1], teile[2]]);
     for (const [vor, rest] of kandidaten) {
       const g = GENAU[rest.toLowerCase()];
-      if (g) return vor + g;
+      if (g) return symbol + vor + g;
       for (const [re, fn] of MUSTER) {
         const m = rest.match(re);
-        if (m) return vor + fn(m);
+        if (m) return symbol + vor + fn(m);
       }
     }
     return roh;

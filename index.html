@@ -4215,7 +4215,7 @@ window.RootsUser = {
   },
   _cropLoad(file){
     if(!file||!file.type.startsWith('image/'))return;
-    const r=new FileReader();r.onload=()=>this._setImageSrc(r.result);r.readAsDataURL(file);
+    const r=new FileReader();r.onload=()=>{this._neueQuelle=true;this._setImageSrc(r.result);};r.readAsDataURL(file);
   },
   async _toSafeDataUrl(src){
     if(!src)return null;
@@ -4345,6 +4345,15 @@ window.RootsUser = {
       if(sl)sl.value='1';
       this._cropDraw();
     });
+  },
+  async _bildHochladen(dataUrl, datei){
+    const [kopf, b64] = dataUrl.split(',');
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const blob = new Blob([bytes], { type: (kopf.match(/data:([^;]+)/) || [])[1] || 'image/jpeg' });
+    const pfad = this._uid + '/' + datei;
+    const { error } = await this._sb.storage.from('avatars').upload(pfad, blob, { upsert: true, contentType: blob.type || 'image/jpeg', cacheControl: '3600' });
+    if (error) throw error;
+    return this._sb.storage.from('avatars').getPublicUrl(pfad).data.publicUrl + '?v=' + Date.now();
   },
   _getCroppedDataURL(){
     if(!this._cs?.img)return this._p?.avatar_url||null;
@@ -4506,9 +4515,14 @@ window.RootsUser = {
         catch (_) { bildHinweis = ' · Profilbild unverändert: Bild bitte als Datei neu hochladen, um es zuzuschneiden.'; }
       }
       if (zuschnitt) {
-        av = zuschnitt;
+        // Profilbilder liegen in Supabase Storage (Bucket avatars, Ordner = eigene ID).
+        // users.profiles.avatar_url nimmt nur https-Adressen an.
+        av = await this._bildHochladen(zuschnitt, 'avatar.jpg');
         appSettings.avatar_crop = { x: this._cs.x, y: this._cs.y, scale: this._cs.scale, baseScale: this._cs.baseScale, brightness: this._cs.brightness ?? 1, contrast: this._cs.contrast ?? 1, saturation: this._cs.saturation ?? 1, warmth: this._cs.warmth ?? 0 };
-        if (this._cs.sourceSrc?.startsWith('data:')) appSettings.avatar_source = this._cs.sourceSrc;
+        if (this._neueQuelle && this._cs.sourceSrc?.startsWith('data:')) {
+          appSettings.avatar_source = await this._bildHochladen(this._cs.sourceSrc, 'quelle.jpg');
+          this._neueQuelle = false;
+        }
       }
       const payload = { full_name: name, position: pos, linkedin_url: li || null, avatar_url: av, app_settings: appSettings };
       const { error } = await this._sb.schema('users').from('profiles').update(payload).eq('id', this._uid);

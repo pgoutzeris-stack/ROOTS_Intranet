@@ -4495,8 +4495,16 @@ window.RootsUser = {
       const li = document.getElementById('rus-linkedin')?.value.trim() || '';
       let av = this._p?.avatar_url || null;
       const appSettings = { ...(this._p?.app_settings || {}) };
+      let bildHinweis = '';
+      let zuschnitt = null;
       if (this._cs?.img) {
-        av = this._getCroppedDataURL();
+        // Bilder von roots-consultants.com erlauben keinen Canvas-Export (kein CORS).
+        // Dann bleibt das bisherige Bild, der Rest wird trotzdem gespeichert.
+        try { zuschnitt = this._getCroppedDataURL(); }
+        catch (_) { bildHinweis = ' · Profilbild unverändert: Bild bitte als Datei neu hochladen, um es zuzuschneiden.'; }
+      }
+      if (zuschnitt) {
+        av = zuschnitt;
         appSettings.avatar_crop = { x: this._cs.x, y: this._cs.y, scale: this._cs.scale, baseScale: this._cs.baseScale, brightness: this._cs.brightness ?? 1, contrast: this._cs.contrast ?? 1, saturation: this._cs.saturation ?? 1, warmth: this._cs.warmth ?? 0 };
         if (this._cs.sourceSrc?.startsWith('data:')) appSettings.avatar_source = this._cs.sourceSrc;
       }
@@ -4507,7 +4515,7 @@ window.RootsUser = {
       if (this._p) { Object.assign(this._p, payload); if (email && email !== this._p.email) this._p.email = email; }
       this._mount();
       this._broadcastProfile();
-      showMsg('Gespeichert', true);
+      showMsg('Gespeichert' + bildHinweis, true);
     } catch (e) {
       showMsg('✗ ' + (e.message || 'Fehler beim Speichern'), false);
     } finally {

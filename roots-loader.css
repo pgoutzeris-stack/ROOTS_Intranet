@@ -1,0 +1,69 @@
+/*
+ * ROOTS Ladeanimation, zentral fuer alle Intranet-Tools.
+ * Referenz: Signal Layer (.roots-loader). Ein Ring, Markenblau oben,
+ * helle Spur, 0,7 s linear.
+ *
+ * Einbinden in jedem Tool NACH Font Awesome / Remixicon:
+ *   <link rel="stylesheet" href="/ROOTS_Intranet/roots-loader.css?v=1">
+ *
+ * Verwendung:
+ *   Bereich/Seite laedt:  <div class="roots-loader"></div>
+ *   Inline (Button, Zeile): <span class="roots-spinner"></span>
+ *   Bestehende Icons fa-spinner, fa-circle-notch, ri-loader-*
+ *   werden automatisch zum Ring. Groesse folgt font-size.
+ *
+ * Ausnahme: Tipp-Punkte in Chats (.loading-dots) bleiben.
+ * Keine eigenen Spinner mehr bauen. Neue Ladeanzeigen nur ueber diese Datei.
+ */
+:root {
+  --roots-loader-color: #206efb;
+  --roots-loader-speed: .7s;
+}
+
+@keyframes roots-loader-spin { to { transform: rotate(360deg); } }
+
+/* Block-Loader fuer Seiten und Bereiche (wie Signal Layer) */
+.roots-loader {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 180px; padding: 2.5rem 0;
+  grid-column: 1 / -1;
+  color: var(--roots-loader-color);
+}
+.roots-loader::after {
+  content: ""; width: 34px; height: 34px; border-radius: 50%;
+  border: 3px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-top-color: currentColor;
+  animation: roots-loader-spin var(--roots-loader-speed) linear infinite;
+}
+.roots-loader.is-compact { min-height: 0; padding: .75rem 0; }
+
+/* Inline-Ring und alle bisherigen Spinner-Icons */
+.roots-spinner,
+.fa-spinner,
+.fa-circle-notch,
+[class^="ri-loader"], [class*=" ri-loader"] {
+  display: inline-block !important;
+  box-sizing: border-box;
+  width: 1em !important; height: 1em !important;
+  border-radius: 50%;
+  border: max(2px, .13em) solid color-mix(in srgb, currentColor 14%, transparent);
+  border-top-color: currentColor;
+  color: var(--roots-loader-color);
+  vertical-align: -.125em;
+  line-height: 1;
+  animation: roots-loader-spin var(--roots-loader-speed) linear infinite !important;
+}
+.roots-spinner { font-size: 1rem; }
+.fa-spinner::before, .fa-circle-notch::before,
+[class^="ri-loader"]::before, [class*=" ri-loader"]::before { content: none !important; }
+
+/* In Buttons die Textfarbe uebernehmen, sonst Blau auf Blau */
+button :is(.roots-spinner, .fa-spinner, .fa-circle-notch, [class*="ri-loader"]),
+[class*="btn"] :is(.roots-spinner, .fa-spinner, .fa-circle-notch, [class*="ri-loader"]) {
+  color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roots-loader::after, .roots-spinner, .fa-spinner, .fa-circle-notch,
+  [class*="ri-loader"] { animation-duration: 1.6s !important; }
+}

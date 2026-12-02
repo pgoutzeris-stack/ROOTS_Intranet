@@ -1534,3 +1534,40 @@
     (document.head || document.documentElement).appendChild(s);
   } catch (_) { /* ohne Uebersetzung weiter */ }
 })();
+
+/*
+ * Einheitlicher Startbildschirm fuer alle Tools im Intranet-Iframe.
+ * Zeigt den zentralen Ladekreis (roots-loader.css), bis die Anmeldung vom
+ * Intranet uebergeben ist. Tools brauchen dafuer nichts Eigenes mehr.
+ * Verschwindet bei roots-auth-ready, roots-auth-signed-out oder nach 8 s.
+ */
+(() => {
+  if (window.parent === window || window.ROOTS_TOKENLESS_EMBED === true) return;
+  if (window.__rootsBootLoader) return;
+  window.__rootsBootLoader = true;
+  if (!document.querySelector('link[href*="roots-loader.css"]')) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/ROOTS_Intranet/roots-loader.css?v=1';
+    (document.head || document.documentElement).appendChild(link);
+  }
+  const el = document.createElement('div');
+  el.id = 'roots-boot-loader';
+  el.className = 'roots-loader';
+  el.setAttribute('aria-live', 'polite');
+  el.setAttribute('aria-label', 'Wird geladen');
+  el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;min-height:0;padding:0;'
+    + 'background:var(--app-bg,var(--bg-app,#f8fafc));transition:opacity .18s ease';
+  let done = false;
+  const weg = () => {
+    if (done) return;
+    done = true;
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 200);
+  };
+  const rein = () => { if (!done && !el.isConnected) (document.body || document.documentElement).appendChild(el); };
+  if (document.body) rein(); else document.addEventListener('DOMContentLoaded', rein, { once: true });
+  window.addEventListener('roots-auth-ready', weg, { once: true });
+  window.addEventListener('roots-auth-signed-out', weg, { once: true });
+  setTimeout(weg, 8000);
+})();

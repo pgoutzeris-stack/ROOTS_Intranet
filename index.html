@@ -5003,7 +5003,7 @@ window.RootsAdmin = {
     const okEl=document.getElementById('roots-reset-success');
     btn.disabled=true;errEl.classList.remove('visible');okEl.classList.remove('visible');
     const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:recoveryRedirectUrl()});
-    if(error){errEl.classList.add('visible');document.getElementById('roots-reset-error-text').textContent=error.message;btn.disabled=false;}
+    if(error){errEl.classList.add('visible');document.getElementById('roots-reset-error-text').textContent=(window.rootsFehlerDe?window.rootsFehlerDe(error):error.message);btn.disabled=false;}
     else{okEl.classList.add('visible');btn.disabled=false;}
   });
   document.getElementById('roots-request-form').addEventListener('submit',async(e)=>{

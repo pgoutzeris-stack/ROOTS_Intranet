@@ -1524,3 +1524,13 @@
     (document.head || document.documentElement).appendChild(s);
   } catch (_) { /* ohne Hinweis weiter */ }
 })();
+
+// Deutsche Fehlermeldungen in jedem Tool (Supabase und Browser melden englisch).
+(function () {
+  try {
+    if (window.rootsFehlerDe) return;
+    const s = document.createElement('script');
+    s.src = '/ROOTS_Intranet/roots-fehler-de.js?v=20261202-1';
+    (document.head || document.documentElement).appendChild(s);
+  } catch (_) { /* ohne Uebersetzung weiter */ }
+})();

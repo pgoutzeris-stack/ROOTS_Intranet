@@ -4868,32 +4868,92 @@ window.RootsAdmin = {
    * ihn wegraeumt. Genau das war in den Logs nicht sichtbar, weil die Anfrage
    * den Browser nie verlassen hat.
    */
-  function rootsZeigeDiagnose(befund){
+  /** Gemeinsame Hilfezeile unter der Fehlerpille: Notbetrieb links, Diagnose rechts. */
+  function rootsHilfeZeile(){
+    let box=document.getElementById('roots-auth-hilfe');
+    if(box) return box;
     const host=document.getElementById('roots-error-banner');
-    if(!host||!host.parentNode) return;
-    document.getElementById('roots-auth-diagnose')?.remove();
-    const zeile='Diagnose: online='+(befund.online?'ja':'nein')
-      +' · Dienst='+(befund.healthStatus?befund.healthStatus+' in '+befund.healthMs+' ms':'keine Antwort')
-      +' · Service Worker='+(befund.serviceWorker?'aktiv':'keiner')
-      +' · Sperre='+(befund.sperre?.verfuegbar?(befund.sperre.gehalten+' gehalten/'+befund.sperre.wartend+' wartend'):'unbekannt')
-      +' · '+new Date().toISOString();
-    try{ localStorage.setItem('roots-letzte-auth-diagnose', zeile); }catch(_){ /* privates Fenster */ }
-    const box=document.createElement('div');
-    box.id='roots-auth-diagnose';
-    box.style.cssText='margin:.6rem 0 0;font-size:.82rem;color:var(--muted,#475569);line-height:1.5';
-    const pille='display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .85rem;border:1px solid var(--line,#e2e8f0);'
-      +'background:#fff;color:#0f172a;border-radius:999px;font-weight:600;font-size:.8rem;cursor:pointer';
-    // Nur die Knoepfe. Der Anweisungssatz stand ueber der Fehlerpille schon
-    // einmal, und die Diagnosezeile hilft niemandem beim Lesen - sie gehoert
-    // in die Zwischenablage, nicht auf den Bildschirm.
-    box.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:.4rem">'
-      +(befund.serviceWorker?'<button type="button" data-roots-sw-reset style="'+pille+'"><i class="fa-solid fa-broom"></i>Zwischenspeicher leeren</button>':'')
-      +'<button type="button" data-roots-diag-copy style="'+pille+'"><i class="fa-regular fa-copy"></i>Diagnose kopieren</button></div>';
+    if(!host||!host.parentNode) return null;
+    box=document.createElement('div');
+    box.id='roots-auth-hilfe';
+    box.style.cssText='margin:.75rem 0 1.1rem;font-size:.85rem;color:var(--muted,#475569);line-height:1.5';
+    box.innerHTML='<div data-roots-hilfe-titel hidden style="margin-bottom:.5rem">Folgende Tools sind per Notbetrieb erreichbar:</div>'
+      +'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem">'
+      +'<span data-roots-hilfe-links style="display:contents"></span>'
+      +'<span data-roots-hilfe-rechts style="display:contents"></span></div>';
     host.parentNode.insertBefore(box,host.nextSibling);
-    box.querySelector('[data-roots-diag-copy]')?.addEventListener('click',()=>{
-      void navigator.clipboard?.writeText(zeile);
+    return box;
+  }
+
+  const ROOTS_PILLE='display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .9rem;border:1px solid var(--line,#e2e8f0);'
+    +'background:#fff;color:#0f172a;border-radius:999px;text-decoration:none;font-weight:600;font-size:.82rem;cursor:pointer;white-space:nowrap';
+
+  async function rootsInZwischenablage(text){
+    try{ await navigator.clipboard.writeText(text); return true; }catch(_){ /* Rueckfall unten */ }
+    try{
+      const feld=document.createElement('textarea');
+      feld.value=text; feld.setAttribute('readonly','');
+      feld.style.cssText='position:fixed;opacity:0;pointer-events:none';
+      document.body.appendChild(feld); feld.select();
+      const ok=document.execCommand('copy'); feld.remove(); return ok;
+    }catch(_){ return false; }
+  }
+
+  /** Alles, was beim Nachsehen hilft. Kein Passwort, keine volle E-Mail, kein Token. */
+  function rootsDiagnoseBericht(befund, kontext){
+    const k=kontext||{};
+    const f=k.error||{};
+    const nav=navigator||{};
+    const verbindung=nav.connection||{};
+    const ua=String(nav.userAgent||'');
+    const browser=/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'unbekannt';
+    const sp=befund.sperre;
+    const zeilen=[
+      'ROOTS Intranet · Anmeldediagnose',
+      'Zeit: '+new Date().toISOString()+' (lokal '+new Date().toLocaleString('de-DE')+', '+(Intl.DateTimeFormat().resolvedOptions().timeZone||'?')+')',
+      'Fehler: '+(f.__timeout?'Zeitüberschreitung':((f.status?'Status '+f.status:'Netzwerkfehler')+(f.code?' · Code '+f.code:'')+(f.message?' · '+String(f.message).slice(0,160):''))),
+      'Meldung: '+(k.meldung||'-'),
+      'Anmeldung: '+(k.dauerMs!=null?k.dauerMs+' ms':'?')+' · Versuche '+(k.versuche||1)+(k.umweg?' · direkter Weg probiert':''),
+      'Konto-Domain: '+(k.domain||'-'),
+      'Online: '+(befund.online?'ja':'nein')+(verbindung.effectiveType?' · Netz '+verbindung.effectiveType+(verbindung.rtt!=null?', RTT '+verbindung.rtt+' ms':''):''),
+      'Dienst: '+(befund.healthStatus?befund.healthStatus+' in '+befund.healthMs+' ms':'keine Antwort'+(befund.healthMs!=null?' nach '+befund.healthMs+' ms':'')),
+      'Service Worker: '+(befund.serviceWorker?'aktiv':'keiner'),
+      'Sperre: '+(sp?.verfuegbar?(sp.gehalten+' gehalten / '+sp.wartend+' wartend'):'unbekannt'),
+      'Browser: '+browser+' · '+(nav.platform||'?')+' · Sprache '+(nav.language||'?')+' · Cookies '+(nav.cookieEnabled?'an':'aus'),
+      'Fenster: '+window.innerWidth+'×'+window.innerHeight+' · '+(document.visibilityState||'?'),
+      'Seite: '+location.origin+location.pathname,
+      'User-Agent: '+ua,
+    ];
+    return zeilen.join('\n');
+  }
+
+  /**
+   * Der Befund unter der Meldung: Diagnose zum Kopieren und - wenn ein Service
+   * Worker die Seite haelt - der Knopf, der ihn wegraeumt.
+   */
+  function rootsZeigeDiagnose(befund, kontext){
+    const box=rootsHilfeZeile();
+    if(!box) return;
+    const rechts=box.querySelector('[data-roots-hilfe-rechts]');
+    rechts.innerHTML=(befund.serviceWorker?'<button type="button" data-roots-sw-reset style="'+ROOTS_PILLE+'"><i class="fa-solid fa-broom"></i>Zwischenspeicher leeren</button>':'')
+      +'<button type="button" data-roots-diag-copy style="'+ROOTS_PILLE+'"><i class="fa-regular fa-copy"></i><span>Diagnose kopieren</span></button>';
+    const bericht=rootsDiagnoseBericht(befund, kontext);
+    try{ localStorage.setItem('roots-letzte-auth-diagnose', bericht); }catch(_){ /* privates Fenster */ }
+    const knopf=rechts.querySelector('[data-roots-diag-copy]');
+    let zurueck=null;
+    knopf.addEventListener('click',async ()=>{
+      const ok=await rootsInZwischenablage(bericht);
+      knopf.innerHTML=ok
+        ?'<i class="fa-solid fa-check" style="color:#16a34a"></i><span>Kopiert</span>'
+        :'<i class="fa-solid fa-triangle-exclamation" style="color:#dc2626"></i><span>Kopieren fehlgeschlagen</span>';
+      knopf.style.borderColor=ok?'#86efac':'#fca5a5';
+      clearTimeout(zurueck);
+      zurueck=setTimeout(()=>{
+        knopf.innerHTML='<i class="fa-regular fa-copy"></i><span>Diagnose kopieren</span>';
+        knopf.style.borderColor='';
+      },2500);
     });
-    box.querySelector('[data-roots-sw-reset]')?.addEventListener('click',async ()=>{
+    rechts.querySelector('[data-roots-sw-reset]')?.addEventListener('click',async ()=>{
       try{
         const regs=await navigator.serviceWorker.getRegistrations();
         await Promise.all(regs.map((reg)=>reg.unregister()));
@@ -4908,20 +4968,12 @@ window.RootsAdmin = {
 
   function rootsOfferOfflineRecruiting(error){
     if(!rootsIsTechnicalAuthError(error)) return;
-    if(document.getElementById('roots-notbetrieb-offer')) return;
-    const host=document.getElementById('roots-error-banner');
-    if(!host||!host.parentNode) return;
-    const box=document.createElement('div');
-    box.id='roots-notbetrieb-offer';
-    box.style.cssText='margin:.75rem 0 0;font-size:.85rem;color:var(--muted,#475569);line-height:1.5';
-    // Nur die Liste der erreichbaren Werkzeuge: die Fehlermeldung steht schon
-    // in der Pille darueber, ein zweites Mal erklaert sie niemandem etwas.
-    box.innerHTML='Folgende Tools sind per Notbetrieb erreichbar:'
-      +'<div style="margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.4rem"><a href="'+ROOTS_NOTBETRIEB_URL+'" target="_blank" rel="noopener" '
-      +'style="display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border:1px solid var(--line,#e2e8f0);'
-      +'background:#fff;color:#0f172a;border-radius:999px;text-decoration:none;font-weight:600;font-size:.82rem">'
-      +'<i class="fa-solid fa-user-check"></i>Recruiting Tool öffnen</a></div>';
-    host.parentNode.insertBefore(box,host.nextSibling);
+    const box=rootsHilfeZeile();
+    if(!box||box.querySelector('[data-roots-notbetrieb]')) return;
+    box.querySelector('[data-roots-hilfe-titel]').hidden=false;
+    box.querySelector('[data-roots-hilfe-links]').innerHTML='<a data-roots-notbetrieb href="'+ROOTS_NOTBETRIEB_URL+'" target="_blank" rel="noopener" '
+      +'style="'+ROOTS_PILLE+';background:#206efb;border-color:#206efb;color:#fff">'
+      +'<i class="fa-solid fa-user-check"></i>Recruiting Tool öffnen</a>';
   }
 
   function rootsLoginErrorText(error){
@@ -4957,9 +5009,12 @@ window.RootsAdmin = {
     ]);
     // Erst acht Sekunden, dann ein stiller zweiter Versuch: ein kalt gestarteter
     // Dienst braucht manchmal einen Moment, ein blockierter Weg bleibt blockiert.
+    const anmeldeStart=Date.now();
+    let versuche=1, umweg=false;
     let {data,error}=await anmelden(8000);
     if(error && error.__timeout){
       btn.innerHTML='<i class="fa-solid fa-circle-notch roots-spin"></i> Zweiter Versuch...';
+      versuche=2;
       ({data,error}=await anmelden(12000));
     }
     // Bleibt es bei der Zeitueberschreitung, ohne dass beim Dienst je eine
@@ -4976,6 +5031,7 @@ window.RootsAdmin = {
       const sperre=await rootsAuthSperre();
       const gesperrt=!sperre.verfuegbar || sperre.gehalten > 0 || sperre.wartend > 0;
       if(gesperrt) btn.innerHTML='<i class="fa-solid fa-circle-notch roots-spin"></i> Direkte Anmeldung...';
+      umweg=true;
       try{
         const ctrl=new AbortController();
         const stop=setTimeout(()=>ctrl.abort(),10000);
@@ -5011,7 +5067,10 @@ window.RootsAdmin = {
           new Promise((resolve)=>setTimeout(()=>resolve({ online: navigator.onLine !== false, healthMs: null, healthStatus: 0, serviceWorker: Boolean(navigator.serviceWorker && navigator.serviceWorker.controller) }),5000)),
         ]);
         errT.textContent=rootsDiagnoseText(befund).grund;
-        rootsZeigeDiagnose(befund);
+        rootsZeigeDiagnose(befund,{
+          error, versuche, umweg, dauerMs: Date.now()-anmeldeStart,
+          meldung: errT.textContent, domain: (email.split('@')[1]||'').toLowerCase(),
+        });
       }
       rootsOfferOfflineRecruiting(error);
     }

@@ -5066,7 +5066,6 @@ window.RootsAdmin = {
           rootsAuthDiagnose(),
           new Promise((resolve)=>setTimeout(()=>resolve({ online: navigator.onLine !== false, healthMs: null, healthStatus: 0, serviceWorker: Boolean(navigator.serviceWorker && navigator.serviceWorker.controller) }),5000)),
         ]);
-        errT.textContent=rootsDiagnoseText(befund).grund;
         rootsZeigeDiagnose(befund,{
           error, versuche, umweg, dauerMs: Date.now()-anmeldeStart,
           meldung: errT.textContent, domain: (email.split('@')[1]||'').toLowerCase(),

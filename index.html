@@ -3781,17 +3781,27 @@ window.RootsUser = {
       };
       this._mount();
 
-      const { data, error } = await sb.schema('users').from('profiles')
-        .select('id,email,full_name,position,avatar_url,linkedin_url,app_role,app_settings,kuerzel,hourly_rate,phone')
-        .eq('id', userId).maybeSingle();
-      if (generation !== this._loadGeneration || this._uid !== userId) return;
-      if (error) console.warn('Profil laden:', error.message);
-      else if (data?.id === userId) {
-        this._p = data;
-        this._mount();
+      // Bei Ausfall oder Zeitueberschreitung mehrmals versuchen. Der Dialog
+      // "Profil einrichten" kommt nur, wenn das Profil wirklich geladen ist
+      // und dort die Angaben fehlen - nie fuer den Platzhalter nach einem Fehler.
+      let profilGeladen = false;
+      for (const warte of [0, 3000, 8000, 20000]) {
+        if (warte) await new Promise((r) => setTimeout(r, warte));
+        if (generation !== this._loadGeneration || this._uid !== userId) return;
+        const { data, error } = await sb.schema('users').from('profiles')
+          .select('id,email,full_name,position,avatar_url,linkedin_url,app_role,app_settings,kuerzel,hourly_rate,phone')
+          .eq('id', userId).maybeSingle();
+        if (generation !== this._loadGeneration || this._uid !== userId) return;
+        if (error) { console.warn('Profil laden:', error.message); continue; }
+        if (data?.id === userId) {
+          this._p = data;
+          this._mount();
+        }
+        profilGeladen = true;
+        break;
       }
 
-      if (this._p && !this.isProfileComplete(this._p) && !this.isProfileSetupDeferred()) {
+      if (profilGeladen && this._p?.id === userId && !this.isProfileComplete(this._p) && !this.isProfileSetupDeferred()) {
         this.showProfileSetup();
       }
 

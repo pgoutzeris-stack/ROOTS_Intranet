@@ -5330,7 +5330,7 @@ function rootsValidateImageReference(input, dataKey, mimeKey) {
 function rootsValidateImageRequest(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Ungültige Anfrage');
   const action = input.action;
-  if (!['settings_status', 'save_google_api_key', 'save_openai_api_key', 'improve_style_prompt', 'check_style_conflicts', 'generate_image', 'finalize_image', 'get_history', 'get_history_image', 'delete_history_item'].includes(action)) {
+  if (!['settings_status', 'save_google_api_key', 'save_openai_api_key', 'improve_style_prompt', 'check_style_conflicts', 'generate_image', 'finalize_image', 'ki_kennzeichen_pruefen', 'get_history', 'get_history_image', 'delete_history_item'].includes(action)) {
     throw new Error('Aktion nicht erlaubt');
   }
   if (action === 'settings_status') return { action };
@@ -5364,6 +5364,11 @@ function rootsValidateImageRequest(input) {
     if (!promptText || !stylePrompt) throw new Error('Prompt oder Stil fehlt');
     return { action, promptText, stylePrompt, styleName: String(input.styleName || '').slice(0, 100) };
   }
+  if (action === 'ki_kennzeichen_pruefen') {
+    const bild = rootsValidateImageReference(input, 'imageData', 'mimeType');
+    if (!bild.data) throw new Error('Bild fehlt');
+    return { action, imageData: bild.data, mimeType: bild.mimeType };
+  }
   if (action === 'finalize_image') {
     const raw = rootsValidateImageReference(input, 'rawImageData', 'rawMimeType');
     const fin = rootsValidateImageReference(input, 'finalImageData', 'finalMimeType');
@@ -5373,6 +5378,7 @@ function rootsValidateImageRequest(input) {
       rawImageData: raw.data, rawMimeType: raw.mimeType,
       finalImageData: fin.data, finalMimeType: fin.mimeType,
       rootsLogo: input.rootsLogo === true,
+      nurSpeichern: input.nurSpeichern === true,
       generationCostUsd: Math.max(0, Math.min(5, Number(input.generationCostUsd) || 0)),
       promptText: String(input.promptText || '').slice(0, 6000),
       modelId: String(input.modelId || '').slice(0, 100),
